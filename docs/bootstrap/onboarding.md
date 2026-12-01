@@ -14,6 +14,7 @@ The recovery used Bootstrap commit `99455ebc120bc91987ee2f7f9a7c097ae73021dc` th
 
 - Governing work must link a GitHub issue.
 - `CI Gate` is the required repository check.
+- Its hosted PR job checks the DCO trailers on every commit reachable from the PR head that is absent from the base. When changing that verifier, review its source and update the Git blob pin in the caller and the caller digest in the repository validator.
 - One non-author approval from `OMT-Codeowners` is required.
 - The PR author enables squash auto-merge when checks, review, and conversation gates can converge safely.
 - Policy releases follow the exact-pin and independent-review rules in [Policy releases and upgrades](../policy-release-and-upgrades.md).

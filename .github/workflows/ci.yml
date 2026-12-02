@@ -19,6 +19,15 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Require DCO sign-off on every contributed commit
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        # Execute only the reviewed evaluator blob, before any working-tree code.
+        run: git --no-replace-objects cat-file blob 8fa03553942e775fa8d42e8003ec81d2870d98ac | python3 -I - --pr-dco "$GITHUB_REF" "$GITHUB_SHA" "$PR_BASE_SHA" "$PR_HEAD_SHA"
       - run: bash scripts/ci/run-fast-checks.sh
 
   pr-lint:

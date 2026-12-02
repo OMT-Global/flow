@@ -7,6 +7,7 @@ import fnmatch
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from datetime import date
 from pathlib import Path
@@ -44,6 +45,49 @@ def valid_dco_trailer(value: str) -> bool:
         return False
     identity = (match["name"].strip().casefold(), match["email"].strip().casefold())
     return identity not in PLACEHOLDER_DCO_IDENTITIES
+
+
+def has_dco_signoff(message: str) -> bool:
+    for line in reversed(message.rstrip().splitlines()):
+        if not TRAILER_PATTERN.fullmatch(line):
+            break
+        if valid_dco_trailer(line):
+            return True
+    return False
+
+
+def check_pr_dco(merge_ref: str, merge_sha: str, event_base: str, event_head: str) -> int:
+    """Check the contributed history from the hosted pull_request test merge."""
+    def git(*args: str) -> bytes:
+        return subprocess.check_output(["git", "--no-replace-objects", *args])
+
+    if not re.fullmatch(r"refs/pull/[1-9][0-9]*/merge", merge_ref):
+        raise ValueError("expected the pull request test merge ref")
+    if git("rev-parse", "--is-shallow-repository").strip() != b"false":
+        raise ValueError("a complete Git history is required")
+    parents = git("rev-list", "--no-walk", "--parents", "HEAD").decode("ascii").split()
+    if len(parents) != 3 or parents[0] != merge_sha:
+        raise ValueError("checkout is not the triggering two-parent pull request merge")
+    _, base, head = parents
+    # A fork event can omit the payload. The triggering merge still binds both parents.
+    if (event_base or event_head) and (event_base, event_head) != (base, head):
+        raise ValueError("event base and head do not match the checked-out parents")
+    git("merge-base", base, head)
+    commits = git("rev-list", f"{base}..{head}", "--").decode("ascii").splitlines()
+    if not commits:
+        raise ValueError("the pull request commit list is empty")
+    failures = []
+    for sha in commits:
+        _, separator, message = git("cat-file", "commit", sha).partition(b"\n\n")
+        if not separator or b"\0" in message:
+            raise ValueError(f"unreadable commit message for {sha}")
+        if not has_dco_signoff(message.decode("utf-8", errors="surrogateescape")):
+            failures.append(sha)
+    if failures:
+        print("PRS-DCO-001: add a DCO 1.1 Signed-off-by trailer to " + ", ".join(failures), file=sys.stderr)
+        return 1
+    print(f"PRS-DCO-001 passed for {len(commits)} pull request commits")
+    return 0
 
 
 def validate_policy(policy: Any, standard: Any) -> list[str]:
@@ -208,12 +252,7 @@ def evaluate_pr(policy: dict[str, Any], standard: dict[str, Any], pull_request: 
     for index, commit in enumerate(commits):
         item = mapping(commit, f"commits[{index}]")
         sha, message = item.get("sha"), item.get("message")
-        lines = message.rstrip().splitlines() if isinstance(message, str) and message.rstrip() else []
-        trailers = []
-        for line in reversed(lines):
-            if TRAILER_PATTERN.fullmatch(line): trailers.append(line)
-            else: break
-        if not isinstance(sha, str) or not sha or not any(valid_dco_trailer(line) for line in trailers):
+        if not isinstance(sha, str) or not sha or not isinstance(message, str) or not has_dco_signoff(message):
             dco_failures.append(sha if isinstance(sha, str) and sha else f"index:{index}")
     if dco_failures:
         blocking.append("PRS-DCO-001")
@@ -302,7 +341,17 @@ def evaluate_issue(policy: dict[str, Any], issue: Any, *, inactive_days: int, ne
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__); parser.add_argument("--policy", type=Path, default=DEFAULT_POLICY); args = parser.parse_args(argv)
+    parser = argparse.ArgumentParser(description=__doc__)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--policy", type=Path, default=DEFAULT_POLICY)
+    modes.add_argument("--pr-dco", nargs=4, metavar=("MERGE_REF", "MERGE_SHA", "BASE", "HEAD"))
+    args = parser.parse_args(argv)
+    if args.pr_dco:
+        try:
+            return check_pr_dco(*args.pr_dco)
+        except (OSError, ValueError, subprocess.CalledProcessError) as err:
+            print(f"PRS-DCO-001: could not verify pull request commits: {err}", file=sys.stderr)
+            return 1
     policy = json.loads(args.policy.read_text()); standard = json.loads(STANDARD_PATH.read_text())
     errors = validate_policy(policy, standard)
     if errors:

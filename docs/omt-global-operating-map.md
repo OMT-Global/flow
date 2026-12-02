@@ -11,7 +11,8 @@ flowchart TD
     OrgProfile["OMT-Global/.github<br/>Org profile and defaults"]
     Repo["Individual OMT-Global repo<br/>Code, issues, PRs, checks, CODEOWNERS"]
     Pheidon["Pheidon<br/>Controller and gate"]
-    Workers["Worker lanes<br/>Athena, Daedalus, Ares, Hephaestus, Apollo, Hermes"]
+    Workers["Worker lanes<br/>Daedalus, Ares, Hephaestus, Apollo, Hermes"]
+    Athena["Athena<br/>Independent review"]
 
     Flow -->|defines states, labels, lane contracts, review/repair rules| Bootstrap
     Bootstrap -->|applies manifests, workflows, templates, branch rules| Repo
@@ -19,8 +20,11 @@ flowchart TD
     Repo -->|live issues, PRs, checks, reviews| Pheidon
     Pheidon -->|assigns bounded work| Workers
     Workers -->|PRs, reviews, repairs, validation evidence| Repo
+    Athena -->|PR review| Repo
     Repo -->|state changes feed the next loop| Flow
 ```
+
+Issue assignments use the [Owner Lane field](../github/project-fields.yaml). Athena reviews PRs under the [review-gated autonomy policy](autonomous-flow-platform.md#class-2-review-gated-autonomous).
 
 Release train path:
 

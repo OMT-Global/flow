@@ -12,6 +12,7 @@ Contributions should start from a GitHub issue that is assigned or explicitly en
 ## Change Expectations
 
 - Keep implementation changes minimal and relevant to the governing issue.
+- Use `git commit -s` to certify each contributed commit under the [DCO 1.1 rule](docs/contribution-lifecycle-policy.md). The required `CI Gate` reports any commit missing its sign-off.
 - Add or update tests for interactive, branching, or operator-facing behavior changes.
 - Keep fast PR checks cheap and shell-safe; move heavyweight validation to `scripts/ci/run-extended-validation.sh`.
 - Do not commit real secrets, runtime auth, generated credentials, caches, or machine-local env files.

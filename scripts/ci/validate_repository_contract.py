@@ -87,7 +87,7 @@ def check_runner_contract(root: Path) -> list[str]:
     import hashlib
     contracts = {
         ".github/workflows/trusted-flow.yml": "dfecf2633914045223321c992f1e9e752abc2c72db57e2cffe8ccbfd79d14de8",
-        ".github/workflows/ci.yml": "48c439eb7e5290b3257a7cca67608cc7f69a318c46a788bc2011f2e8c279cbbc",
+        ".github/workflows/ci.yml": "80d4d7b87119f91fa80b08340276c611f454eed5ad2ae2413fe9494b28ec2bf0",
     }
     for path, expected in contracts.items():
         file = root / path
@@ -114,7 +114,7 @@ def check_security_contract(root: Path) -> list[str]:
     """Bind the separately reviewed product-owned additions, without replacing CI."""
     import hashlib
     contracts = {
-        ".github/workflows/security.yml": "24dd463044aa1c07ba47974e0887d677b4436855e94d976e881ec9fb4adae5dd",
+        ".github/workflows/security.yml": "4ac2bbfc048b9048dab02c1ac8bcf214be027f3cc06b3d7a73d9e0b3462feda5",
         ".github/dependabot.yml": "e84a50232096bbb25263cf91b217b8425ba7d5e229c03a05494a1b9a5bd6c9ac",
     }
     return [

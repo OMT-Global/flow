@@ -87,7 +87,7 @@ def check_runner_contract(root: Path) -> list[str]:
     import hashlib
     contracts = {
         ".github/workflows/trusted-flow.yml": "dfecf2633914045223321c992f1e9e752abc2c72db57e2cffe8ccbfd79d14de8",
-        ".github/workflows/ci.yml": "80d4d7b87119f91fa80b08340276c611f454eed5ad2ae2413fe9494b28ec2bf0",
+        ".github/workflows/ci.yml": "92d67e7a7c9c13ed20daf509d893499372da4c94e71c11ffc5e63b78adc3e3cb",
     }
     for path, expected in contracts.items():
         file = root / path

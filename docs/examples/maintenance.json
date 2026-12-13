@@ -1,0 +1,75 @@
+{
+  "observed": 0,
+  "complete": true,
+  "reservations": [],
+  "lanes": {
+    "astra": {
+      "busy": false,
+      "remaining": 3,
+      "reserve": 1
+    },
+    "qwen": {
+      "busy": false,
+      "remaining": 3,
+      "reserve": 1
+    },
+    "claude": {
+      "busy": false,
+      "remaining": 3,
+      "reserve": 1
+    }
+  },
+  "items": [
+    {
+      "id": "OMT-Global/example#12",
+      "base": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "authors": [
+        "qwen"
+      ],
+      "principals": [
+        "example-dev"
+      ],
+      "state": "pr",
+      "ci": "green",
+      "writer": "qwen",
+      "vote": null
+    },
+    {
+      "id": "OMT-Global/other#7",
+      "base": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "authors": [
+        "astra"
+      ],
+      "principals": [
+        "example-dev"
+      ],
+      "state": "pr",
+      "ci": "red",
+      "writer": "qwen",
+      "vote": null
+    },
+    {
+      "id": "OMT-Global/demo#8",
+      "base": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "authors": [
+        "qwen"
+      ],
+      "principals": [
+        "example-dev"
+      ],
+      "state": "pr",
+      "ci": "green",
+      "writer": "qwen",
+      "vote": {
+        "status": "approved",
+        "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "base": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "login": "athena-omt",
+        "model": "claude"
+      }
+    }
+  ]
+}

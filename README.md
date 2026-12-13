@@ -21,6 +21,7 @@ For the high-level relationship between `flow`, `bootstrap`, `.github`, individu
 - [`schemas/`](schemas/) - issue and PR contract schemas.
 - [`github/`](github/) - canonical labels, issue templates, project fields, and PR template inputs.
 - [`dashboards/`](dashboards/) - saved query patterns for operational review.
+- [Subscription-aware maintainer skills](docs/maintenance.md) - offline queue planning and independent review.
 - [`scripts/flow/inspect_repo_flow.py`](scripts/flow/inspect_repo_flow.py) - read-only-by-default inspector for repo flow metadata; see the [operator guide](docs/flow-inspector.md).
 - [`docs/autonomous-flow-platform.md`](docs/autonomous-flow-platform.md) - design rationale and rollout plan.
 - [`docs/omt-global-operating-map.md`](docs/omt-global-operating-map.md) - org-level ownership map.

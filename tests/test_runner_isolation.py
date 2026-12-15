@@ -23,7 +23,7 @@ class RunnerIsolationTests(unittest.TestCase):
             ('trusted-flow.yml', 'persist-credentials: false', 'persist-credentials: true'),
             ('trusted-flow.yml', 'runs-on: ubuntu-24.04', 'runs-on: [self-hosted, Linux, X64, shell-only]'),
             ('ci.yml', 'runs-on: ubuntu-latest', 'runs-on: [self-hosted, linux, public]'),
-            ('ci.yml', '@16746e65c5b851ecaf8a76196747fcfdef88d70a', '@main'),
+            ('ci.yml', '@f81d5bf5823b9cb9fa2bf07d465bf86e5474b0b7', '@main'),
             ('ci.yml', 'permissions:\n      contents: read', 'secrets: inherit\n    permissions:\n      contents: read'),
         ]
         with tempfile.TemporaryDirectory() as tmp:

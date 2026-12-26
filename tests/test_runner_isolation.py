@@ -23,7 +23,8 @@ class RunnerIsolationTests(unittest.TestCase):
             ('trusted-flow.yml', 'persist-credentials: false', 'persist-credentials: true'),
             ('trusted-flow.yml', 'runs-on: ubuntu-24.04', 'runs-on: [self-hosted, Linux, X64, shell-only]'),
             ('ci.yml', 'runs-on: ubuntu-latest', 'runs-on: [self-hosted, linux, public]'),
-            ('ci.yml', '@f81d5bf5823b9cb9fa2bf07d465bf86e5474b0b7', '@main'),
+            # Exact reviewed caller pin after the #60 bump; keep in sync with ci.yml.
+            ('ci.yml', '@2472f87f62fe2c1960680d0ee59476afd06eda9e', '@main'),
             ('ci.yml', 'permissions:\n      contents: read', 'secrets: inherit\n    permissions:\n      contents: read'),
         ]
         with tempfile.TemporaryDirectory() as tmp:
@@ -38,7 +39,20 @@ class RunnerIsolationTests(unittest.TestCase):
                     path = root / '.github/workflows' / filename
                     original = path.read_text()
                     self.assertIn(old, original)
-                    path.write_text(original.replace(old, new, 1) + '\n# decoy: ' + old.replace('\n', ' ') + '\n')
+                    # Each rejection must start from a valid reviewed baseline;
+                    # an already-invalid baseline would make rejection a false pass.
+                    self.assertEqual(contract.check_runner_contract(root), [])
+                    mutated = original.replace(old, new, 1)
+                    # The replacement must actually change the caller bytes; a
+                    # no-op mutation from a stale target would also be a false pass.
+                    self.assertNotEqual(mutated, original)
+                    if new == '@main':
+                        # The exact reviewed caller pin occurs once, so replacing
+                        # it with @main mutates the intended caller exactly once.
+                        self.assertEqual(original.count(old), 1)
+                        self.assertEqual(mutated.count('@main'), 1)
+                        self.assertNotIn(old, mutated)
+                    path.write_text(mutated + '\n# decoy: ' + old.replace('\n', ' ') + '\n')
                     self.assertIn('unreviewed runner contract bytes', '\n'.join(contract.check_runner_contract(root)))
                     path.write_text(original)
             self.assertEqual(contract.check_runner_contract(root), [])

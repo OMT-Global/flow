@@ -34,6 +34,34 @@ class RunnerIsolationTests(unittest.TestCase):
                 if src.is_dir(): shutil.copytree(src, root / p)
                 else: shutil.copy2(src, root / p)
             self.assertEqual(contract.check_runner_contract(root), [])
+            # Independent pin-only control: the whole-file digest binds decoy
+            # comments too, so the combined case below cannot by itself
+            # attribute rejection to the caller mutation. Mutate only the
+            # active caller pin to @main from this clean baseline.
+            caller = root / '.github/workflows/ci.yml'
+            baseline = caller.read_text()
+            pin = next(old for fn, old, new in cases if fn == 'ci.yml' and new == '@main')
+            uses = 'uses: OMT-Global/flow/.github/workflows/trusted-flow.yml'
+            self.assertEqual(baseline.count(pin), 1)
+            self.assertEqual(baseline.count(uses + pin), 1)
+            mutated = baseline.replace(pin, '@main', 1)
+            self.assertNotEqual(mutated, baseline)
+            self.assertNotIn(pin, mutated)
+            self.assertEqual(mutated.count(uses + '@main'), 1)
+            before_lines = baseline.splitlines()
+            after_lines = mutated.splitlines()
+            self.assertEqual(len(before_lines), len(after_lines))
+            changed = [(a, b) for a, b in zip(before_lines, after_lines) if a != b]
+            self.assertEqual(len(changed), 1)
+            self.assertEqual(changed[0][0].strip(), uses + pin)
+            self.assertEqual(changed[0][1].strip(), uses + '@main')
+            self.assertFalse(changed[0][1].lstrip().startswith('#'))
+            caller.write_text(mutated)
+            self.assertEqual(
+                contract.check_runner_contract(root),
+                ['unreviewed runner contract bytes: .github/workflows/ci.yml'])
+            caller.write_text(baseline)
+            self.assertEqual(contract.check_runner_contract(root), [])
             for filename, old, new in cases:
                 with self.subTest(filename=filename, mutation=new):
                     path = root / '.github/workflows' / filename

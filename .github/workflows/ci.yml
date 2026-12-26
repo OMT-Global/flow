@@ -58,7 +58,7 @@ jobs:
 
   trusted:
     if: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/pheidon/flow-trusted-isolation')) }}
-    uses: OMT-Global/flow/.github/workflows/trusted-flow.yml@2472f87f62fe2c1960680d0ee59476afd06eda9e
+    uses: OMT-Global/flow/.github/workflows/trusted-flow.yml@79ee1faf76599826384412978cd75db66fe4b89e
     permissions:
       contents: read
 
